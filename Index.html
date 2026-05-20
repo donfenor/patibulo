@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EL PATÍBULO — Descenso</title>
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Share+Tech+Mono&family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #050505; 
+    --bg2:       #0d0d0d;
+    --panel-bg:  #0a0a0a;
+    --blood:     #660000;
+    --blood2:    #aa0000;
+    --neon-blood:#ff0000;
+    --emerald:   #0a3d1e;
+    --emerald2:  #147a3e;
+    --neon-emerald:#2ecc71;
+    --rust:      #2a1a1a;
+    --gold:      #8a7355;
+    --gold2:     #c5a880;
+    --bone:      #999999;
+    --bone2:     #e0e0e0;
+    --ash:       #444444;
+    --ink:       #020202;
+    --shadow:    rgba(0,0,0,0.95);
+    --poop:      #5c4033;
+    --poop-neon: #966f33;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--bone);
+    font-family: 'Crimson Text', serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content:'';
+    position:fixed;
+    inset:0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+    pointer-events:none;
+    z-index:999;
+    opacity:0.3;
+  }
+
+  body::after {
+    content:'';
+    position:fixed;
+    inset:0;
+    background: radial-gradient(ellipse at center, transparent 30%, rgba(0,0,0,0.95) 100%);
+    pointer-events:none;
+    z-index:998;
+  }
+
+  .drip-top {
+    width:100%;
+    height:4px;
+    background: linear-gradient(90deg, transparent, var(--blood) 20%, var(--blood2) 50%, var(--blood) 80%, transparent);
+    box-shadow: 0 0 15px var(--blood2);
+  }
+
+  header {
+    text-align:center;
+    padding: 30px 20px 10px;
+    z-index: 10;
+  }
+
+  h1 {
+    font-family: 'Crimson Text', cursive;
+    font-size: clamp(3rem, 8vw, 5.5rem);
+    color: var(--bone2);
+    text-shadow: 0 0 20px rgba(170,0,0,0.6), 2px 2px 0 #000;
+    letter-spacing: 4px;
+    line-height:1;
+  }
+
+  .subtitle {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--ash);
+    letter-spacing: 8px;
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  /* WIDGET DE AUDIO CON CONTROL DE VOLUMEN RETRO */
+  .audio-widget {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--panel-bg);
+    border: 1px solid var(--rust);
+    padding: 6px 14px;
+    border-radius: 2px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+    color: var(--gold);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+  }
+  .audio-widget button {
+    background: transparent;
+    border: none;
+    color: var(--bone2);
+    cursor: pointer;
+    font-size: 0.85rem;
+    outline: none;
+    display: flex;
+    align-items: center;
+  }
+  .audio-volume-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 60px;
+    height: 3px;
+    background: var(--rust);
+    outline: none;
+    cursor: pointer;
+    border-radius: 1px;
+  }
+  .audio-volume-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 8px;
+    height: 12px;
+    background: var(--gold2);
+    border-radius: 1px;
+    box-shadow: 0 0 5px rgba(197,168,128,0.5);
+  }
+
+  /* BOTÓN RESET */
+  #reset-widget-container {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    z-index: 1000;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-5px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+  #reset-widget-container.visible { opacity: 1; pointer-events: auto; transform: translateY(0); }
+  .btn-reset-minimal {
+    background: var(--panel-bg); border: 1px dashed var(--gold); color: var(--gold2);
+    font-family: 'Share Tech Mono', monospace; font-size: 0.65rem; letter-spacing: 2px;
+    text-transform: uppercase; padding: 6px 14px; cursor: pointer; border-radius: 2px; box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+  }
+  .btn-reset-minimal:hover { background: var(--gold); color: #000; border-style: solid; }
+
+  .layout-container {
+    display: flex;
+    width: 100%;
+    max-width: 1240px;
+    gap: 20px;
+    padding: 20px;
+    z-index: 10;
+  }
+
+  /* ─── SIDEBAR REGLAS ─── */
+  .sidebar-rules {
+    width: 280px;
+    background: var(--panel-bg);
+    border: 1px solid var(--rust);
+    padding: 20px;
+    font-family: 'Share Tech Mono', monospace;
+    align-self: flex-start;
+  }
+  .rules-title { font-size: 0.75rem; color: var(--gold2); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 15px; border-bottom: 1px solid var(--rust); padding-bottom: 5px; }
+  .rule-item { font-size: 0.7rem; color: #777; margin-bottom: 10px; line-height: 1.4; }
+  .rule-item.active-rule { color: var(--gold); list-style-type: square; margin-left: 5px; font-weight: bold; }
+  .rule-sub-title { font-size: 0.65rem; color: #555; text-transform: uppercase; margin: 12px 0 6px 0; letter-spacing: 1px; border-bottom: 1px dashed #222; padding-bottom: 2px; }
+
+  .arena, .welcome-screen { flex: 1; }
+
+  /* ─── WELCOME MENU ─── */
+  .welcome-screen {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 40px 24px; text-align: center; max-width: 550px; margin: 30px auto 0;
+    background: var(--panel-bg); border: 1px solid var(--rust); box-shadow: 0 10px 40px rgba(0,0,0,0.9);
+  }
+  .welcome-screen p { font-size: 1.1rem; color: var(--gold); margin-bottom: 25px; font-style: italic; line-height: 1.6; }
+
+  /* ─── MAIN GAME ARENA ─── */
+  .arena {
+    display: none; 
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    transition: box-shadow 0.2s ease;
+  }
+
+  @media (max-width: 950px) {
+    .layout-container { flex-direction: column; }
+    .sidebar-rules { width: 100%; }
+    .arena { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--panel-bg); border: 1px solid var(--rust); border-radius: 2px;
+    padding: 25px; position: relative; box-shadow: 0 10px 40px rgba(0,0,0,0.9);
+  }
+  .panel-label { font-family: 'Share Tech Mono', monospace; font-size: 0.65rem; color: var(--gold); letter-spacing: 4px; text-transform: uppercase; margin-bottom: 15px; }
+
+  /* ─── SVG GALLOWS ─── */
+  #gallows-panel { display:flex; flex-direction:column; align-items:center; }
+  #gallows-svg { width: 100%; max-width: 240px; }
+  .gallows-structure { fill: #151515; stroke: #252525; stroke-width: 1; }
+
+  /* ─── LIVES PIP ─── */
+  .lives-bar { display: flex; gap: 4px; justify-content: center; margin-top: 15px; flex-wrap: wrap; width: 100%; max-width: 260px; }
+  .life-pip { width: 8px; height: 8px; background: var(--blood2); box-shadow: 0 0 8px var(--neon-blood); transition: all 0.4s ease; }
+  .life-pip.lost { background: #111; box-shadow: none; border: 1px solid var(--ash); }
+
+  /* DEBUFFS / ESTADOS ALTERADOS */
+  .debuff-container { display: flex; gap: 8px; margin-top: 8px; min-height: 20px; flex-wrap: wrap; }
+  .debuff-badge {
+    font-family: 'Share Tech Mono', monospace; font-size: 0.6rem; letter-spacing: 1px;
+    padding: 2px 6px; background: #140505; border: 1px dashed var(--blood); color: var(--neon-blood);
+    cursor: help; position: relative; display: inline-block;
+  }
+  .debuff-badge.cagado-badge {
+    background: #1a120c; border: 1px dashed var(--poop); color: var(--poop-neon);
+  }
+  .debuff-badge .tooltip {
+    visibility: hidden; width: 190px; background-color: #020202; color: var(--bone);
+    text-align: left; border: 1px solid var(--rust); padding: 8px; position: absolute;
+    z-index: 200; bottom: 125%; left: 50%; transform: translateX(-50%); opacity: 0;
+    transition: opacity 0.2s; font-family: 'Share Tech Mono', monospace; font-size: 0.6rem; line-height: 1.3;
+  }
+  .debuff-badge:hover .tooltip { visibility: visible; opacity: 1; }
+
+  /* Alerta visual de hipoxia / delirio */
+  .word-panel-alert { animation: flashHypoxia 2s infinite ease-in-out; }
+  @keyframes flashHypoxia {
+    0%, 100% { border-color: var(--rust); box-shadow: none; }
+    50% { border-color: var(--blood2); box-shadow: 0 0 10px rgba(102,0,0,0.5); }
+  }
+
+  .word-panel-cagado { animation: flashCagado 1.5s infinite ease-in-out; }
+  @keyframes flashCagado {
+    0%, 100% { border-color: var(--rust); box-shadow: none; }
+    50% { border-color: var(--poop); box-shadow: 0 0 12px rgba(92,64,51,0.6); }
+  }
+
+  /* ─── WORD DISPLAY ─── */
+  .word-display { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; padding: 30px 0; min-height: 90px; width: 100%; }
+  .word-wrapper { display: flex; gap: 10px; flex-wrap: nowrap; }
+  .letter-slot { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .letter-char { font-family: 'Cinzel Decorative', serif; font-size: 2.2rem; font-weight: 700; color: var(--bone2); min-width: 32px; text-align: center; min-height: 44px; line-height: 1; letter-spacing: 2px; }
+  .word-display.is-phrase .letter-char { font-size: 1.8rem; min-width: 26px; min-height: 38px; }
+  .letter-char.revealed { color: var(--gold2); text-shadow: 0 0 12px rgba(197,168,128,0.5), 1px 1px 0 #000; animation: revealLetter 0.3s ease-out; }
+  .letter-char.rune-masked { font-family: 'UnifrakturMaguntia', cursive !important; color: #555 !important; text-shadow: 0 0 8px rgba(0,0,0,0.6); }
+  .letter-char.victory-glow { color: var(--neon-emerald) !important; text-shadow: 0 0 25px var(--emerald2), 0 0 5px #fff !important; transform: scale(1.08); transition: all 0.5s ease; }
+  .letter-char.fail-revealed { font-family: 'UnifrakturMaguntia', cursive !important; font-size: 2.6rem !important; color: #8b0000 !important; text-shadow: 0 0 10px rgba(0,0,0,0.8) !important; }
+  .word-display.is-phrase .letter-char.fail-revealed { font-size: 2.1rem !important; }
+  @keyframes revealLetter { 0% { transform: translateY(5px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+  .letter-line { width: 28px; height: 2px; background: var(--ash); }
+  .word-display.is-phrase .letter-line { width: 22px; }
+
+  /* ─── GUESSED ─── */
+  .guessed-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; min-height: 32px;}
+  .guess-pill { font-family: 'Share Tech Mono', monospace; font-size: 1.1rem; font-weight: bold; padding: 4px 12px; border-radius: 2px; }
+  .guess-pill.hit { border: 1px solid var(--emerald2); color: var(--neon-emerald); background: rgba(20,122,62,0.12); }
+  .guess-pill.miss { border: 1px solid var(--blood); color: #551111; text-decoration: line-through; background: rgba(102,0,0,0.05); }
+
+  /* ─── CONTROLS ─── */
+  #controls-panel { grid-column: 1 / -1; }
+  .controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 640px) { .controls-grid { grid-template-columns: 1fr; } #controls-panel { grid-column: 1; } }
+  .input-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; position: relative; }
+  .input-label { font-family: 'Share Tech Mono', monospace; font-size: 0.65rem; color: var(--gold); letter-spacing: 2px; text-transform: uppercase; }
+  
+  .dark-input {
+    background: #020202; border: 1px solid var(--rust); color: var(--bone2);
+    font-family: 'Share Tech Mono', monospace; font-size: 1.1rem; letter-spacing: 4px;
+    padding: 12px; outline: none; text-transform: uppercase; width: 100%;
+  }
+  #secret-input { -webkit-text-security: disc; text-security: disc; letter-spacing: 0px; }
+
+  /* ─── BUTTONS ─── */
+  .btn { font-family: 'Share Tech Mono', monospace; font-size: 0.75rem; letter-spacing: 3px; text-transform: uppercase; padding: 14px; cursor: pointer; border: none; outline: none; transition: all 0.2s; }
+  .btn-primary { background: #4a0000; color: var(--bone2); border: 1px solid var(--blood); box-shadow: 0 4px 15px rgba(0,0,0,0.4); width: 100%; }
+  .btn-primary:hover { background: var(--blood2); box-shadow: 0 0 15px var(--blood); border-style: solid; width: 100%; }
+  .btn-secondary { background: transparent; color: var(--ash); border: 1px solid var(--ash); width: 100%; }
+  .btn-secondary:hover { border-color: var(--bone); color: var(--bone2); }
+
+  .btn-gamble { background: #2a1a08; color: #f5c273; border: 1px solid #613d14; display: none; margin-top: 4px; animation: pulseGamble 1.5s infinite ease-in-out; }
+  .btn-gamble:hover { background: #523410; box-shadow: 0 0 12px #c5a880; }
+  @keyframes pulseGamble { 0%, 100% { opacity: 0.8; } 50% { opacity: 1; } }
+
+  /* ─── TEATRO DE RNG INTERACTIVO ─── */
+  .theater-overlay {
+    position: fixed; inset: 0; background: rgba(5,5,5,0.92); z-index: 800;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+  }
+  .theater-overlay.active { opacity: 1; pointer-events: auto; }
+  
+  .dice-container { width: 100px; height: 100px; perspective: 400px; margin-bottom: 30px; display: none; }
+  .cube-dice {
+    width: 100%; height: 100%; position: relative; transform-style: preserve-3d;
+    transform: rotateX(-25deg) rotateY(45deg); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .cube-dice.rolling { animation: cleanRoll 0.2s infinite linear; filter: blur(0.5px); }
+  .dice-face {
+    position: absolute; width: 100px; height: 100px; background: #111; border: 2px solid var(--gold);
+    display: flex; align-items: center; justify-content: center; font-family: 'Share Tech Mono', monospace;
+    font-size: 2.5rem; font-weight: bold; color: var(--gold2); box-shadow: inset 0 0 15px rgba(0,0,0,0.8);
+  }
+  .face-1 { transform: rotateY(0deg) translateZ(50px); }
+  .face-2 { transform: rotateY(90deg) translateZ(50px); }
+  .face-3 { transform: rotateY(180deg) translateZ(50px); }
+  .face-4 { transform: rotateY(-90deg) translateZ(50px); }
+  .face-5 { transform: rotateX(90deg) translateZ(50px); }
+  .face-6 { transform: rotateX(-90deg) translateZ(50px); }
+
+  @keyframes cleanRoll {
+    0% { transform: rotateX(-25deg) rotateY(0deg); }
+    100% { transform: rotateX(-25deg) rotateY(360deg); }
+  }
+
+  .coin-container { width: 130px; height: 130px; perspective: 600px; margin-bottom: 35px; display: none; }
+  .coin-render {
+    width: 100%; height: 100%; position: relative; transform-style: preserve-3d;
+    border-radius: 50%; transition: transform 0.15s linear;
+  }
+  .coin-render.spinning { animation: fastSpin 0.15s infinite linear; }
+  
+  .coin-face {
+    position: absolute; inset:0; 
+    background: radial-gradient(circle, #2c2217 0%, #150f0a 75%, #0a0604 100%);
+    border: 4px dashed var(--gold); 
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Share Tech Mono', monospace; font-size: 1.5rem; font-weight: bold; color: var(--gold2);
+    letter-spacing: 2px;
+    backface-visibility: hidden; 
+    box-shadow: inset 0 0 25px rgba(0,0,0,0.9), 0 0 20px rgba(138,115,85,0.35);
+    text-shadow: 2px 2px 4px #000, 0 0 10px rgba(197,168,128,0.5);
+  }
+  .coin-front { border-color: var(--gold2); }
+  .coin-back { 
+    transform: rotateY(180deg); 
+    background: radial-gradient(circle, #2a0808 0%, #120202 75%, #050000 100%); 
+    color: var(--neon-blood); 
+    border-color: var(--blood2); 
+    box-shadow: inset 0 0 25px rgba(0,0,0,0.9), 0 0 20px rgba(102,0,0,0.5);
+    text-shadow: 2px 2px 4px #000, 0 0 10px rgba(255,0,0,0.4);
+  }
+
+  @keyframes fastSpin {
+    0% { transform: rotateY(0deg); }
+    100% { transform: rotateY(360deg); }
+  }
+
+  .theater-title { font-family: 'UnifrakturMaguntia', cursive; font-size: 2.2rem; color: var(--bone2); margin-bottom: 10px; text-shadow: 0 0 15px rgba(0,0,0,0.5); text-align: center; }
+  .theater-desc { font-family: 'Share Tech Mono', monospace; font-size: 0.8rem; color: var(--gold); letter-spacing: 1px; text-align: center; max-width: 400px; margin-bottom: 25px; line-height: 1.4; }
+
+  .coinflip-options .btn-secondary { border: 1px solid var(--gold); color: var(--gold2); }
+  .coinflip-options .btn-secondary:hover { background: var(--gold); color: #000; border-style: solid; box-shadow: 0 0 15px var(--gold2); }
+  .coinflip-options .btn-primary:hover { box-shadow: 0 0 15px var(--neon-blood); }
+
+  /* ─── OVERLAYS CINEMÁTICOS ─── */
+  .blood-splatter-overlay { position: fixed; inset: 0; pointer-events: none; z-index: 990; background: radial-gradient(circle, transparent 20%, rgba(138,0,0,0.7) 100%); opacity: 0; transition: opacity 0.4s ease; }
+  .blood-splatter-overlay.active { opacity: 1; animation: flashBlood 0.4s ease-out forwards; }
+  @keyframes flashBlood { 0% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: 0.85; } }
+  .victory-glow-overlay { position: fixed; inset: 0; pointer-events: none; z-index: 990; background: radial-gradient(circle, transparent 15%, rgba(10,61,30,0.75) 100%); opacity: 0; transition: opacity 0.5s ease; }
+  .victory-glow-overlay.active { opacity: 1; }
+  .blood-flash-hurt { position: fixed; inset: 0; pointer-events: none; z-index: 989; background: rgba(138, 0, 0, 0.25); opacity: 0; transition: opacity 0.12s ease-out; }
+  .emerald-flash-hit { position: fixed; inset: 0; pointer-events: none; z-index: 989; background: rgba(20, 122, 62, 0.25); opacity: 0; transition: opacity 0.12s ease-out; }
+  .poop-flash-hurt { position: fixed; inset: 0; pointer-events: none; z-index: 989; background: rgba(92, 64, 51, 0.35); opacity: 0; transition: opacity 0.15s ease-out; }
+
+  /* ─── STATUS MESSAGE ─── */
+  #status-msg { text-align: center; font-family: 'Share Tech Mono', monospace !important; font-size: 0.85rem; letter-spacing: 2px; margin-top: 10px; text-transform: uppercase; color: var(--gold); }
+  #status-msg.win { font-size: 0.95rem; color: var(--neon-emerald); text-shadow: 0 0 15px var(--emerald2); font-weight: bold; }
+  #status-msg.lose { font-size: 0.95rem !important; color: var(--neon-blood) !important; text-shadow: 0 0 15px var(--blood2) !important; font-weight: bold; }
+
+  @keyframes shakeHurt {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-6px); }
+    40%, 80% { transform: translateX(6px); }
+  }
+  .shake-hurt { animation: shakeHurt 0.35s ease-in-out; }
+  @keyframes pulseSuccess { 0%, 100% { box-shadow: 0 10px 40px rgba(0,0,0,0.9); } 50% { box-shadow: 0 0 30px rgba(46,204,113,0.3); } }
+  .pulse-success { animation: pulseSuccess 0.35s ease-in-out; }
+
+  .separator { width: 100%; height: 1px; background: var(--rust); margin: 15px 0; }
+  .rune-deco { font-family: 'UnifrakturMaguntia', cursive; color: #222; font-size: 1.1rem; letter-spacing: 8px; text-align: center; margin: 15px 0; user-select: none; }
+  .phase-badge { font-family: 'Share Tech Mono', monospace; font-size: 0.6rem; letter-spacing: 2px; text-transform: uppercase; padding: 4px 10px; display: inline-block; align-self: flex-start;}
+  .phase-setup { background: #111; color: var(--gold); border: 1px solid var(--rust); }
+  .phase-playing { background: rgba(74,0,0,0.3); color: var(--blood2); border: 1px solid var(--blood); }
+  .contestant-tag { font-family: 'Share Tech Mono', monospace; font-size: 0.7rem; color: var(--gold2); border: 1px dashed var(--gold); padding: 2px 6px; margin-top: 4px; display: inline-block; }
+</style>
+</head>
+<body>
+
+<div class="drip-top"></div>
+
+<div id="reset-widget-container">
+  <button class="btn-reset-minimal" onclick="resetGame()">☠ SIGUIENTE EJECUCIÓN</button>
+</div>
+
+<div class="audio-widget">
+  <button id="audio-toggle" onclick="toggleAudio()">🔊</button>
+  <span>VOL:</span>
+  <input type="range" id="volume-slider" class="audio-volume-slider" min="0" max="1" step="0.05" value="0.5" oninput="updateVolume(this.value)">
+</div>
+
+<div class="blood-splatter-overlay" id="death-blood"></div>
+<div class="victory-glow-overlay" id="victory-glow"></div>
+<div class="blood-flash-hurt" id="hurt-flash"></div>
+<div class="emerald-flash-hit" id="hit-flash"></div>
+<div class="poop-flash-hurt" id="poop-flash"></div>
+
+<div class="theater-overlay" id="theater-overlay">
+  <div class="dice-container" id="theater-dice-box">
+    <div class="cube-dice" id="css-cube">
+      <div class="dice-face face-1">?</div>
+      <div class="dice-face face-2">?</div>
+      <div class="dice-face face-3">?</div>
+      <div class="dice-face face-4">?</div>
+      <div class="dice-face face-5">?</div>
+      <div class="dice-face face-6">?</div>
+    </div>
+  </div>
+  
+  <div class="coin-container" id="theater-coin-box">
+    <div class="coin-render" id="css-coin">
+      <div class="coin-face coin-front">CARA</div>
+      <div class="coin-face coin-back">CRUZ</div>
+    </div>
+  </div>
+
+  <div class="theater-title" id="theater-title">Veredicto del Destino</div>
+  <div class="theater-desc" id="theater-desc">El azar está dictando las leyes...</div>
+  
+  <div class="coinflip-options" id="theater-coin-actions" style="display:none; gap:15px; width:100%; max-width:300px;">
+    <button class="btn btn-secondary" onclick="executeCoinSpin('CARA')">CARA</button>
+    <button class="btn btn-primary" onclick="executeCoinSpin('CRUZ')">CRUZ</button>
+  </div>
+</div>
+
+<header>
+  <h1>EL PATÍBULO</h1>
+</header>
+
+<div class="rune-deco">ᚨ E N O ᚱ</div>
+
+<div class="layout-container">
+  
+  <div class="sidebar-rules" id="sidebar-rules">
+    <div class="rules-title">Leyes del Patíbulo</div>
+    <div id="rules-content">
+      <div class="rule-item">• Selecciona un modo de juego para desplegar los decretos de ejecución.</div>
+    </div>
+  </div>
+
+  <div class="panel welcome-screen" id="welcome-screen">
+    <div class="panel-label">— Una nueva ejecución aguarda —</div>
+    <p>Configura las condiciones de la sentencia antes de abrir las puertas del patíbulo.</p>
+    
+    <div class="input-group" style="width: 100%;">
+      <div class="input-label" style="text-align: left;">Nombre del Reo</div>
+      <input type="text" id="contestant-input" class="dark-input" placeholder=" " maxlength="25" style="font-size: 0.95rem; padding: 10px; letter-spacing: 2px"/>
+    </div>
+
+    <div class="input-group" style="width: 100%; margin-bottom: 20px;">
+      <div class="input-label" style="text-align: left;">Selecciona la dificultad</div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-secondary" id="menu-diff-6" onclick="setDifficulty(6)" style="flex:1; border-color:var(--gold); color:var(--gold2)">Condena Justa</button>
+        <button class="btn btn-secondary" id="menu-diff-10" onclick="setDifficulty(8)" style="flex:1;">Martirio</button>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="enterArena()">Entrar al Patíbulo ⚔</button>
+  </div>
+
+  <div class="arena" id="game-arena">
+    <div class="panel" id="gallows-panel">
+      <div class="panel-label">— El Patíbulo —</div>
+      <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
+        <div id="contestant-display" class="contestant-tag" style="display:none;"></div>
+      </div>
+      <div class="debuff-container" id="debuff-container"></div>
+
+      <svg id="gallows-svg" viewBox="0 0 220 260" xmlns="http://www.w3.org/2000/svg">
+        <rect x="10" y="245" width="200" height="8" class="gallows-structure"/>
+        <rect x="55" y="30" width="12" height="218" class="gallows-structure"/>
+        <rect x="55" y="30" width="100" height="10" class="gallows-structure"/>
+        <line x1="55" y1="70" x2="90" y2="30" stroke="#151515" stroke-width="8"/>
+        <line x1="145" y1="40" x2="145" y2="65" stroke="#443322" stroke-width="3"/>
+
+        <circle cx="145" cy="82" r="17" fill="none" stroke="#666666" stroke-width="2.5" id="p-head" display="none"/>
+        <g id="p-face" display="none">
+          <line x1="138" y1="77" x2="143" y2="82" stroke="#aa0000" stroke-width="2"/>
+          <line x1="143" y1="77" x2="138" y2="82" stroke="#aa0000" stroke-width="2"/>
+          <line x1="147" y1="77" x2="152" y2="82" stroke="#aa0000" stroke-width="2"/>
+          <line x1="152" y1="77" x2="147" y2="82" stroke="#aa0000" stroke-width="2"/>
+          <path d="M138 89 Q145 85 152 89" fill="none" stroke="#aa0000" stroke-width="1.5"/>
+        </g>
+        <line x1="145" y1="99" x2="145" y2="160" stroke="#666666" stroke-width="2.5" id="p-torso" display="none"/>
+        <line x1="145" y1="115" x2="118" y2="145" stroke="#666666" stroke-width="2.5" id="p-arm-l" display="none"/>
+        <line x1="145" y1="115" x2="172" y2="145" stroke="#666666" stroke-width="2.5" id="p-arm-r" display="none"/>
+        <line x1="145" y1="160" x2="118" y2="200" stroke="#666666" stroke-width="2.5" id="p-leg-l" display="none"/>
+        <line x1="145" y1="160" x2="172" y2="200" stroke="#666666" stroke-width="2.5" id="p-leg-r" display="none"/>
+        <line x1="145" y1="160" x2="145" y2="176" stroke="#666666" stroke-width="2.5" id="p-secret" display="none"/>
+        
+        <ellipse id="p-blood" cx="145" cy="245" rx="0" ry="0" fill="#770000" display="none" opacity="0.9"/>
+      </svg>
+
+      <div class="lives-bar" id="lives-bar"></div>
+      <div class="separator"></div>
+      <div id="status-msg">— ESPERANDO PALABRA —</div>
+    </div>
+
+    <div class="panel" id="word-panel">
+      <div class="panel-label">— La Sentencia —</div>
+      <div class="word-display" id="word-display"></div>
+      <div class="separator"></div>
+      <div class="panel-label">— Letras Pronunciadas —</div>
+      <div class="guessed-row" id="guessed-row"></div>
+    </div>
+
+    <div class="panel" id="controls-panel">
+      <div class="panel-label">— Consola del Verdugo —</div>
+      <div class="controls-grid">
+        <div class="input-group">
+          <span class="phase-badge phase-setup" id="phase-badge">⚙ Configuración</span>
+          <div class="input-label">Frase o Palabra Secreta</div>
+          <input type="password" id="secret-input" class="dark-input" placeholder="Introduce la sentencia..." maxlength="35" autocomplete="off"/>
+          <button class="btn btn-primary" style="background:#222; border-color:#444;" onclick="setWord()">⚔ Dictar Palabra</button>
+        </div>
+        <div class="input-group">
+          <div class="input-label">Letra del Concursante</div>
+          <input type="text" id="letter-input" class="dark-input" placeholder="Ej. E" maxlength="1" autocomplete="off" disabled onkeydown="if(event.key==='Enter') submitLetter()"/>
+          <button class="btn btn-primary" id="submit-letter-btn" onclick="submitLetter()" disabled>☠ Probar Letra</button>
+          <button class="btn btn-gamble" id="gamble-btn" onclick="triggerGamble()">🎲 ¿Doble o Nada?</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let audioCtx = null;
+let isMuted = false; 
+let globalVolume = 0.5;
+let ambientInterval = null;
+
+function initAudio() {
+  if (audioCtx) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  
+  ambientInterval = setInterval(() => {
+    if (isMuted) return;
+    try {
+      let osc = audioCtx.createOscillator();
+      let gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(53 + Math.random() * 1.5, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08 * globalVolume, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.9);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + 2);
+    } catch(e){}
+  }, 1800);
+}
+
+function playSound(type) {
+  if (isMuted || !audioCtx) return;
+  try {
+    let now = audioCtx.currentTime;
+
+    if (type === 'hit') { 
+      let bufferSize = audioCtx.sampleRate * 0.3; 
+      let buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      let data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1; 
+      let noise = audioCtx.createBufferSource(); noise.buffer = buffer;
+      let filter = audioCtx.createBiquadFilter(); filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(250, now); filter.frequency.exponentialRampToValueAtTime(60, now + 0.25);
+      let gain = audioCtx.createGain(); gain.gain.setValueAtTime(0.55 * globalVolume, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+      noise.start();
+
+    } else if (type === 'miss') {
+      let osc = audioCtx.createOscillator();
+      let gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.exponentialRampToValueAtTime(140, now + 0.18);
+      gain.gain.setValueAtTime(0.35 * globalVolume, now);
+      gain.gain.linearRampToValueAtTime(0.001, now + 0.18);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(now + 0.18);
+
+    } else if (type === 'hypoxia_trigger') {
+      let osc = audioCtx.createOscillator();
+      let gain = audioCtx.createGain();
+      let filter = audioCtx.createBiquadFilter();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(70, now);
+      osc.frequency.linearRampToValueAtTime(40, now + 0.6);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(110, now);
+      gain.gain.setValueAtTime(0.65 * globalVolume, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+      osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(now + 0.6);
+
+    } else if (type === 'poop_trigger') {
+      let osc = audioCtx.createOscillator(); let gain = audioCtx.createGain();
+      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(90, now);
+      osc.frequency.linearRampToValueAtTime(30, now + 0.4);
+      gain.gain.setValueAtTime(0.5 * globalVolume, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(now + 0.4);
+
+    } else if (type === 'death') {
+      let duration = 2.5;
+      let freqs = [45, 55, 65, 30]; 
+      freqs.forEach((freq, idx) => {
+        let osc = audioCtx.createOscillator(); let gain = audioCtx.createGain();
+        osc.type = idx === 3 ? 'sawtooth' : 'triangle';
+        osc.frequency.setValueAtTime(freq, now); osc.frequency.linearRampToValueAtTime(freq - 12, now + duration);
+        let filter = audioCtx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.setValueAtTime(140, now);
+        gain.gain.setValueAtTime(0.6 * globalVolume, now); gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(now + duration);
+      });
+
+    } else if (type === 'victory') {
+      let baseFreq = 110.00; 
+      [1, 1.5, 2, 2.6, 3.2].forEach((multiplier, idx) => {
+        let osc = audioCtx.createOscillator(); let gain = audioCtx.createGain(); let filter = audioCtx.createBiquadFilter();
+        osc.type = idx === 0 ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(baseFreq * multiplier, now);
+        filter.type = 'lowpass'; filter.frequency.setValueAtTime(400, now);
+        gain.gain.setValueAtTime((0.4 / (idx + 1)) * globalVolume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 2.0);
+        osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(now + 2.0);
+      });
+    }
+  } catch(e){}
+}
+
+function toggleAudio() {
+  if (!audioCtx) initAudio();
+  isMuted = !isMuted;
+  document.getElementById('audio-toggle').textContent = isMuted ? "🔇" : "🔊";
+}
+
+function updateVolume(val) {
+  if (!audioCtx) initAudio();
+  globalVolume = parseFloat(val);
+}
+
+// ─── LÓGICA CORE DEL JUEGO ──────────────────────────────────────────
+const PARTS_6 = ['p-head','p-torso','p-arm-l','p-arm-r','p-leg-l','p-leg-r'];
+const PARTS_8 = ['p-head','p-torso','p-arm-l','p-arm-r','p-leg-l','p-leg-r','p-secret'];
+
+const VOCALS = new Set(['A', 'E', 'I', 'O', 'U', 'Á', 'É', 'Í', 'Ó', 'Ú', 'Ü']);
+
+let state = {
+  word: '', guessed: new Set(), errors: 0, defaultMaxErrors: 6, maxErrors: 6, parts: PARTS_6, contestant: '', phase: 'menu',
+  diceModifier: 0, hypoxiaActive: false, lastHitLetter: '', hasResurrected: false,
+  lastInputWasVocal: false, cagadoActive: false, runeMaskedVocals: new Set()
+};
+
+function setDifficulty(n) {
+  state.defaultMaxErrors = n;
+  state.maxErrors = n;
+  state.parts = n === 6 ? PARTS_6 : PARTS_8;
+  document.getElementById('menu-diff-6').style.borderColor = n === 6 ? 'var(--gold)' : 'var(--ash)';
+  document.getElementById('menu-diff-6').style.color = n === 6 ? 'var(--gold2)' : 'var(--ash)';
+  
+  const menu10 = document.getElementById('menu-diff-10');
+  if(menu10) {
+    menu10.style.borderColor = n === 8 ? 'var(--gold)' : 'var(--ash)';
+    menu10.style.color = n === 8 ? 'var(--gold2)' : 'var(--ash)';
+  }
+  renderRulesSidebar();
+}
+
+function renderRulesSidebar() {
+  const container = document.getElementById('rules-content');
+  if (state.defaultMaxErrors === 6) {
+    container.innerHTML = `
+      <div class="rule-item active-rule">MODO: CONDENA JUSTA</div>
+      <div class="rule-item">• Límite estricto de 6 fallos corporales.</div>
+      <div class="rule-item">• Experiencia Vanilla: Sin estados alterados místico-escatológicos ni modificadores mágicos.</div>
+      <div class="rule-item">• El veredicto depende meramente de la perspicacia pura del reo.</div>
+    `;
+  } else {
+    container.innerHTML = `
+      <div class="rule-item active-rule">MODO: MARTIRIO (8 VIDAS)</div>
+      <div class="rule-item">• 💩 CAGADO:</span> Usar 2 vocales seguidas te ensucia. Recibirás daño en cada turno.</div>
+      <div class="rule-item">• 🎲 DADO RÚNICO: Al acertar puedes lanzar un dado, si cae <span style="color:var(--neon-blood)">par</span> una letra al azar será revelada, si es <span style="color:var(--neon-blood)">impar</span> perderás la letra y recibirás +1 Fallo.</div>
+      <div class="rule-item">• 🧠 COLAPSO RESPIRATORIO: Cada fallo cometido otorga un <span style="color:var(--neon-blood)">40% de probabilidad</span> de contraer Hipoxia.</div>
+      <div class="rule-item">• 🧠 HIPOXIA: <span style="color:var(--neon-blood)">30% de probabilidad</span> de Balbuceo por delirio en cada intento. Pierdes el turno, la letra y sumas +1 Fallo.</div>
+      <div class="rule-item">• 💀 HIPOXIA CRÍTICA: Se activa automáticamente al acumular <span style="color:var(--neon-blood)">4 fallos totales</span>. El Balbuceo aumenta a un <span style="color:var(--neon-blood)">50% de probabilidad</span>.</div>
+      <div class="rule-item">• 🪙 ÚLTIMO ALIENTO: Al rozar la muerte total, una moneda ceremonial decidirá la ejecución final.</div>
+      
+      <div class="rule-sub-title">Leyes del Dado de Fenor</div>
+      <div class="rule-item"><span style="color:var(--blood2)">[1] Ronda Sangrienta:</span> Los fallos cometidos restarán doble vida.</div>
+      <div class="rule-item"><span style="color:#bf55ec">[2] Hipoxia Inmediata:</span> Inicias la ejecución con hipoxia.</div>
+      <div class="rule-item"><span style="color:#aaa">[3] Soga Seca:</span> Sin modificadores iniciales.</div>
+      <div class="rule-item"><span style="color:#e0a96d">[4] Niebla Rúnica:</span> Vocales ocultas tras runas (<span style="color:var(--gold)">ᛟ</span>). Se listan abajo; libéralas con el Dado Rúnico.</div>
+      <div class="rule-item"><span style="color:var(--neon-emerald)">[5] Bendición Divina:</span> El patíbulo te otorga de inmediato <span style="color:var(--neon-emerald)">+1 Vida Extra</span>.</div>
+      <div class="rule-item"><span style="color:var(--gold2)">[6] Sentencia Corta:</span> Revela la primera letra automáticamente.</div>
+    `;
+  }
+}
+
+function enterArena() {
+  initAudio();
+  if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  
+  const nameInput = document.getElementById('contestant-input').value.trim();
+  state.contestant = nameInput ? nameInput : '';
+  
+  const tag = document.getElementById('contestant-display');
+  if (state.contestant) { tag.textContent = `REO: ${state.contestant.toUpperCase()}`; tag.style.display = 'inline-block'; }
+  else { tag.style.display = 'none'; }
+
+  document.getElementById('welcome-screen').style.display = 'none';
+  document.getElementById('game-arena').style.display = 'grid';
+  state.phase = 'setup';
+  
+  document.getElementById('gamble-btn').style.display = 'none';
+  document.getElementById('word-panel').className = 'panel';
+  document.getElementById('debuff-container').innerHTML = '';
+  
+  renderRulesSidebar();
+  renderLives(); renderWord(); renderGuessed();
+  document.getElementById('secret-input').focus();
+}
+
+function setWord() {
+  const raw = document.getElementById('secret-input').value.trim().toUpperCase();
+  if (raw.length < 2) return;
+  
+  const clean = raw.replace(/[^A-ZÁÉÍÓÚÜÑ ]/g, '').replace(/\s+/g, ' ');
+  if (!clean.replace(/\s/g, '').length) return; 
+
+  state.word = clean; state.guessed = new Set(); state.errors = 0; state.phase = 'playing';
+  state.maxErrors = state.defaultMaxErrors; 
+  state.lastHitLetter = ''; state.hasResurrected = false; state.hypoxiaActive = false; state.diceModifier = 0;
+  state.lastInputWasVocal = false; state.cagadoActive = false; state.runeMaskedVocals.clear();
+
+  document.getElementById('secret-input').value = '';
+  document.getElementById('letter-input').disabled = false;
+  document.getElementById('submit-letter-btn').disabled = false;
+  document.getElementById('letter-input').focus();
+
+  document.getElementById('phase-badge').textContent = '⚔ En Juego';
+  document.getElementById('phase-badge').className = 'phase-badge phase-playing';
+  document.getElementById('word-panel').className = 'panel';
+  document.getElementById('gamble-btn').style.display = 'none';
+  document.getElementById('debuff-container').innerHTML = '';
+
+  if (state.defaultMaxErrors === 8) {
+    triggerTheaterDice();
+  } else {
+    finalizeWordLoading();
+  }
+}
+
+function triggerTheaterDice(isGamble = false) {
+  const overlay = document.getElementById('theater-overlay');
+  const diceBox = document.getElementById('theater-dice-box');
+  const coinBox = document.getElementById('theater-coin-box');
+  const title = document.getElementById('theater-title');
+  const desc = document.getElementById('theater-desc');
+  const cube = document.getElementById('css-cube');
+
+  coinBox.style.display = 'none';
+  document.getElementById('theater-coin-actions').style.display = 'none';
+  diceBox.style.display = 'block';
+  overlay.classList.add('active');
+  
+  document.querySelectorAll('.dice-face').forEach(face => face.textContent = '?');
+  cube.classList.add('rolling');
+
+  if(isGamble) {
+    title.textContent = "Doble o Nada Rúnico";
+    desc.textContent = "Se tienta a la avaricia. Un resultado par duplica la revelación, un impar mutilará una vida.";
+  } else {
+    title.textContent = "Dado de Fenor";
+    desc.textContent = "Las deidades antiguas lanzan los huesos para dictaminar los modificadores de esta ejecución.";
+  }
+
+  setTimeout(() => {
+    cube.classList.remove('rolling');
+    let roll = Math.floor(Math.random() * 6) + 1;
+    
+    document.querySelector('.face-1').textContent = roll;
+    cube.style.transform = "rotateX(0deg) rotateY(0deg)";
+
+    setTimeout(() => {
+      overlay.classList.remove('active');
+      if (isGamble) {
+        resolveGambleResult(roll);
+      } else {
+        state.diceModifier = roll;
+        applyDiceModifier();
+      }
+    }, 1600);
+
+  }, 1200);
+}
+
+function applyDiceModifier() {
+  const container = document.getElementById('debuff-container');
+  container.innerHTML = '';
+
+  if (state.diceModifier === 1) {
+    addDebuffBadge('🩸 Ronda Sangrienta', 'Los fallos cometidos en esta palabra restarán doble vida corporal.');
+  } else if (state.diceModifier === 2) {
+    state.hypoxiaActive = true;
+    updateStatusBadges();
+    document.getElementById('word-panel').classList.add('word-panel-alert');
+    playSound('hypoxia_trigger');
+  } else if (state.diceModifier === 4) {
+    addDebuffBadge('👁 Niebla Rúnica', 'Las vocales están veladas bajo runas antiguas y no sabes pronunciarlas.');
+    
+    // Almacenamos las vocales ocultas en la palabra
+    for (let char of state.word) {
+      if (VOCALS.has(char)) {
+        state.runeMaskedVocals.add(char);
+      }
+    }
+    // NUEVO: Agregamos todas las vocales básicas al panel visual de abajo para alertar al jugador
+    VOCALS.forEach(vocal => {
+      state.guessed.add(vocal);
+    });
+  } else if (state.diceModifier === 5) {
+    state.maxErrors = 9;
+    addDebuffBadge('✨ Bendición Divina', 'El verdugo falla el golpe inicial. Tu resistencia aumenta: Recibes +1 Vida Extra (9 totales).');
+  } else if (state.diceModifier === 6) {
+    addDebuffBadge('📜 Sentencia Corta', 'La primera letra de la condena ha sido revelada de oficio al comenzar.');
+    const firstLetter = [...state.word].find(c => c !== ' ');
+    if (firstLetter) state.guessed.add(firstLetter);
+  }
+  
+  finalizeWordLoading();
+}
+
+function addDebuffBadge(text, tooltipText, customClass = '') {
+  const container = document.getElementById('debuff-container');
+  const badge = document.createElement('div');
+  badge.className = 'debuff-badge' + (customClass ? ' ' + customClass : '');
+  badge.innerHTML = `${text} <div class="tooltip">${tooltipText}</div>`;
+  container.appendChild(badge);
+}
+
+function finalizeWordLoading() {
+  renderAll();
+  let msg = state.contestant ? `— la condena de ${state.contestant.toLowerCase()} comienza —` : '— el chat dicta tu destino —';
+  setStatus(msg);
+}
+
+function submitLetter() {
+  if (state.phase !== 'playing') return;
+  const input = document.getElementById('letter-input');
+  const letter = input.value.trim().toUpperCase().replace(/[^A-ZÁÉÍÓÚÜÑ]/g, '');
+  input.value = ''; input.focus();
+
+  if (!letter) return;
+
+  let isCurrentVocal = VOCALS.has(letter);
+
+  // NUEVO BLOQUEO: Si está el Dado 4 activo y es una vocal, la ignoramos por completo para evitar fallos accidentales
+  if (state.diceModifier === 4 && isCurrentVocal) {
+    setStatus(`… Niebla Rúnica activa: Un nudo en la garganta no te deja pronunciar las vocales...`);
+    return;
+  }
+
+  if (state.guessed.has(letter)) { flashAndFeedback('neutral'); setStatus('… esa runa ya fue grabada …'); return; }
+
+  // EVALUACIÓN DEL ESTADO CAGADO (Solo en dificultad de 8 vidas - Martirio Brutal)
+  if (state.defaultMaxErrors === 8 && isCurrentVocal && state.lastInputWasVocal && !state.cagadoActive) {
+    state.cagadoActive = true;
+    playSound('poop_trigger');
+    document.getElementById('word-panel').className = 'panel word-panel-cagado';
+    updateStatusBadges();
+    setStatus('… ¡ESTÁS CAGADO! Tecleaste dos vocales seguidas. Tu cuerpo sufre por tu insolencia …');
+  }
+
+  // Guardamos el rastro de la vocal solo si aplica en dificultad 8
+  if (state.defaultMaxErrors === 8) {
+    state.lastInputWasVocal = isCurrentVocal;
+  } else {
+    state.lastInputWasVocal = false;
+  }
+
+  // CASTIGO DE DAÑO ADICIONAL POR ESTADO CAGADO (Solo en dificultad de 8 vidas)
+  if (state.defaultMaxErrors === 8 && state.cagadoActive) {
+    flashAndFeedback('poop');
+    state.errors += 1;
+    for(let i=0; i<state.errors; i++) revealBodyPart(i);
+    renderLives();
+    if (state.errors >= state.maxErrors) {
+      checkLose();
+      return;
+    }
+  }
+
+  // EVALUACIÓN DE HIPOXIA (Solo en dificultad de 8 vidas)
+  if (state.defaultMaxErrors === 8 && state.hypoxiaActive) {
+    let babbleChance = (state.errors >= 4) ? 0.50 : 0.30;
+    
+    if (Math.random() < babbleChance) {
+      playSound('hypoxia_trigger'); 
+      flashAndFeedback('miss');
+      
+      state.errors += 1; 
+      for(let i=0; i<state.errors; i++) revealBodyPart(i);
+      
+      updateStatusBadges();
+      
+      if (state.errors >= 4) {
+        setStatus('… ¡BALBUCEO CRÍTICO! El delirio severo distorsiona tu voz, solo balbuceas (+1 Fallo Corporal) …');
+      } else {
+        setStatus('… el delirio asfixiante distorsiona tu voz, solo balbuceas (+1 Fallo Corporal) …');
+      }
+      
+      renderLives(); checkLose();
+      return; 
+    }
+  }
+
+  processGuessedLetter(letter);
+}
+
+function processGuessedLetter(letter) {
+  state.guessed.add(letter);
+  document.getElementById('gamble-btn').style.display = 'none';
+
+  setTimeout(() => {
+    if (state.word.includes(letter) && !state.runeMaskedVocals.has(letter)) {
+      playSound('hit'); flashAndFeedback('hit'); 
+      state.lastHitLetter = letter;
+      renderWord(); renderGuessed();
+      
+      if (state.defaultMaxErrors === 8) {
+        const hasMoreHidden = [...state.word].some(c => c !== ' ' && !state.guessed.has(c));
+        if (hasMoreHidden) document.getElementById('gamble-btn').style.display = 'block';
+      }
+      checkWin();
+    } else {
+      playSound('miss');
+      let penalty = (state.defaultMaxErrors === 8 && state.diceModifier === 1) ? 2 : 1;
+      state.errors += penalty;
+      
+      if (state.defaultMaxErrors === 8) {
+        if (!state.hypoxiaActive) {
+          if (Math.random() < 0.4) {
+            state.hypoxiaActive = true;
+            document.getElementById('word-panel').className = state.cagadoActive ? 'panel word-panel-cagado' : 'panel word-panel-alert';
+            playSound('hypoxia_trigger');
+            setStatus('… ¡colapso respiratorio! hipoxia activa (peligro de balbuceo) …');
+          }
+        }
+        updateStatusBadges();
+      }
+
+      flashAndFeedback('miss'); 
+      for(let i=0; i<state.errors; i++) revealBodyPart(i);
+
+      renderLives(); renderGuessed(); checkLose();
+    }
+  }, 50);
+}
+
+function updateStatusBadges() {
+  const container = document.getElementById('debuff-container');
+  const existingBadges = container.querySelectorAll('.debuff-badge');
+  existingBadges.forEach(b => {
+    if(b.textContent.includes('Hipoxia') || b.textContent.includes('Cagado')) b.remove();
+  });
+
+  if (state.hypoxiaActive) {
+    if (state.errors >= 4) {
+      addDebuffBadge('🧠 💀 Hipoxia Crítica', 'Daño pulmonar severo debido a las mutilaciones (4+ Fallos). El balbuceo asciende a un letal 50% de probabilidad.');
+    } else {
+      addDebuffBadge('🧠 Hipoxia', 'Falta crítica de oxígeno. Tus cuerdas vocales fallan: tienes un 30% de probabilidad en cada intento de balbucear, perdiendo el turno y la letra.');
+    }
+  }
+
+  if (state.cagadoActive) {
+    addDebuffBadge('💩 Cagado', 'Has pecado de codicia al teclear dos vocales consecutivas. Recibes +1 daño corporal fijo en cada intento, independientemente del resultado.', 'cagado-badge');
+  }
+}
+
+function triggerGamble() {
+  if (state.phase !== 'playing' || !state.lastHitLetter) return;
+  document.getElementById('gamble-btn').style.display = 'none';
+  triggerTheaterDice(true);
+}
+
+function resolveGambleResult(roll) {
+  let isEven = (roll % 2 === 0);
+  if (isEven) {
+    // Si estamos en Niebla Rúnica, el dado purifica y revela las vocales bloqueadas internas
+    if (state.diceModifier === 4 && state.runeMaskedVocals.size > 0) {
+      let maskedArray = Array.from(state.runeMaskedVocals);
+      let luckyVocal = maskedArray[Math.floor(Math.random() * maskedArray.length)];
+      
+      state.runeMaskedVocals.delete(luckyVocal);
+      // Nos aseguramos de que esté añadida (aunque ya se listaba abajo visualmente)
+      state.guessed.add(luckyVocal);
+      playSound('hit'); flashAndFeedback('hit');
+      setStatus(`🎲 DADO: [${roll}] ¡PURIFICACIÓN! LA VOCAL OCULTA [${luckyVocal}] HA SIDO REVELADA`);
+      renderWord(); renderGuessed(); checkWin();
+    } else {
+      let hiddenLetters = [...state.word].filter(c => c !== ' ' && !state.guessed.has(c));
+      if (hiddenLetters.length > 0) {
+        let randomLetter = hiddenLetters[Math.floor(Math.random() * hiddenLetters.length)];
+        state.guessed.add(randomLetter);
+        playSound('hit'); flashAndFeedback('hit');
+        setStatus(`🎲 DADO: [${roll}] ¡ÉXITO PAR! SE REVELA: ${randomLetter}`);
+        renderWord(); renderGuessed(); checkWin();
+      }
+    }
+  } else {
+    // Castigo por fallo en dado
+    state.guessed.delete(state.lastHitLetter);
+    state.errors++;
+    playSound('miss'); flashAndFeedback('miss');
+    setStatus(`🎲 DADO: [${roll}] IMPAR... PIERDES LA LETRA [${state.lastHitLetter}]`);
+    for(let i=0; i<state.errors; i++) revealBodyPart(i);
+    renderWord(); renderLives(); renderGuessed(); checkLose();
+  }
+  state.lastHitLetter = '';
+}
+
+function checkWin() {
+  const won = [...state.word].every(c => c === ' ' || (state.guessed.has(c) && !state.runeMaskedVocals.has(c)));
+  if (won) {
+    state.phase = 'won'; playSound('victory'); 
+    let msg = state.contestant ? `⚔ ${state.contestant.toUpperCase()} VIVE OTRO DÍA ⚔` : '⚔ Sentencia Evadida ⚔';
+    setStatus(msg, 'win');
+    document.getElementById('victory-glow').classList.add('active');
+    setTimeout(() => { document.querySelectorAll('.letter-char').forEach(el => el.classList.add('victory-glow')); }, 100);
+    endGame();
+  }
+}
+
+function checkLose() {
+  if (state.errors >= state.maxErrors) {
+    if (state.defaultMaxErrors === 8 && !state.hasResurrected) {
+      state.hasResurrected = true;
+      triggerTheaterCoinSelection();
+      return;
+    }
+    executeDefinitiveDeath();
+  }
+}
+
+function triggerTheaterCoinSelection() {
+  const overlay = document.getElementById('theater-overlay');
+  const diceBox = document.getElementById('theater-dice-box');
+  const coinBox = document.getElementById('theater-coin-box');
+  const title = document.getElementById('theater-title');
+  const desc = document.getElementById('theater-desc');
+
+  diceBox.style.display = 'none';
+  coinBox.style.display = 'block';
+  document.getElementById('css-coin').style.transform = "rotateY(0deg)";
+  document.getElementById('theater-coin-actions').style.display = 'flex';
+  
+  overlay.classList.add('active');
+  title.textContent = "El Último Aliento";
+  desc.textContent = "El reo agoniza en el patíbulo. Escoge cara o cruz.";
+}
+
+let playerCoinChoice = '';
+function executeCoinSpin(choice) {
+  playerCoinChoice = choice;
+  document.getElementById('theater-coin-actions').style.display = 'none';
+  
+  const coin = document.getElementById('css-coin');
+  const desc = document.getElementById('theater-desc');
+  coin.classList.add('spinning');
+  desc.textContent = "La moneda ceremonial gira cortando el aire...";
+
+  setTimeout(() => {
+    coin.classList.remove('spinning');
+    let finalResult = Math.random() < 0.5 ? 'CARA' : 'CRUZ';
+    coin.style.transform = finalResult === 'CARA' ? "rotateY(0deg)" : "rotateY(180deg)";
+
+    setTimeout(() => {
+      document.getElementById('theater-overlay').classList.remove('active');
+      resolveCoinflip(finalResult);
+    }, 1500);
+  }, 1500);
+}
+
+function resolveCoinflip(finalResult) {
+  if (playerCoinChoice === finalResult) {
+    state.errors = state.maxErrors - 1;
+    playSound('hit'); flashAndFeedback('hit');
+    setStatus(`🪙 SALVACIÓN: SALIÓ ${finalResult}. EL REO RECUPERA UN ÚLTIMO ALIENTO.`);
+    renderLives();
+    const lastPartId = state.parts[state.errors];
+    if(lastPartId) {
+      const el = document.getElementById(lastPartId);
+      if(el) el.setAttribute('display', 'none');
+    }
+  } else {
+    setStatus(`🪙 INFORTUNIO: SALIÓ ${finalResult}. EL AZAR CONDENA TU EXISTENCIA.`);
+    executeDefinitiveDeath();
+  }
+}
+
+function executeDefinitiveDeath() {
+  state.phase = 'lost'; playSound('death');
+  let msg = state.contestant ? `☠ ${state.contestant.toUpperCase()} ES LAMENTABLE ☠` : '☠ Ejecución Exitosa ☠';
+  setStatus(msg, 'lose');
+  
+  const face = document.getElementById('p-face');
+  if(face) face.removeAttribute('display');
+  document.getElementById('death-blood').classList.add('active');
+  showMassiveBlood(); revealWordEnd(); endGame();
+}
+
+function endGame() {
+  document.getElementById('letter-input').disabled = true;
+  document.getElementById('submit-letter-btn').disabled = true;
+  document.getElementById('gamble-btn').style.display = 'none';
+  document.getElementById('reset-widget-container').classList.add('visible'); 
+}
+
+function resetGame() {
+  state.guessed = new Set(); state.errors = 0; state.phase = 'setup';
+  state.maxErrors = state.defaultMaxErrors; 
+  state.lastHitLetter = ''; state.hasResurrected = false; state.hypoxiaActive = false; state.diceModifier = 0;
+  state.lastInputWasVocal = false; state.cagadoActive = false; state.runeMaskedVocals.clear();
+
+  [...PARTS_8, 'p-face'].forEach(id => { const el = document.getElementById(id); if (el) el.setAttribute('display', 'none'); });
+  const blood = document.getElementById('p-blood'); blood.setAttribute('display', 'none'); blood.setAttribute('rx', '0'); blood.setAttribute('ry', '0');
+
+  document.getElementById('death-blood').classList.remove('active');
+  document.getElementById('victory-glow').classList.remove('active');
+  document.getElementById('reset-widget-container').classList.remove('visible'); 
+  document.getElementById('theater-overlay').classList.remove('active');
+  document.getElementById('gamble-btn').style.display = 'none';
+  document.getElementById('word-panel').className = 'panel';
+  document.getElementById('debuff-container').innerHTML = '';
+
+  document.getElementById('phase-badge').textContent = '⚙ Configuración';
+  document.getElementById('phase-badge').className = 'phase-badge phase-setup';
+  document.getElementById('secret-input').value = '';
+  document.getElementById('secret-input').focus();
+
+  renderAll(); setStatus('— ESPERANDO PALABRA —');
+}
+
+// ─── RENDERS ───
+function renderWord() {
+  const container = document.getElementById('word-display');
+  if (state.phase === 'setup') {
+    container.innerHTML = `<span style="color:var(--ash); font-size:0.85rem; font-family:'Share Tech Mono',monospace;">el verdugo prepara la soga…</span>`;
+    return;
+  }
+  container.innerHTML = '';
+  
+  const isPhrase = state.word.includes(' ');
+  if (isPhrase) container.classList.add('is-phrase');
+  else container.classList.remove('is-phrase');
+
+  const wordsArray = state.word.split(' ');
+  
+  wordsArray.forEach((word) => {
+    const wordWrapper = document.createElement('div');
+    wordWrapper.className = 'word-wrapper';
+    
+    for (const char of word) {
+      const slot = document.createElement('div');
+      slot.className = 'letter-slot';
+      
+      const charEl = document.createElement('div');
+      
+      if (state.runeMaskedVocals.has(char)) {
+        charEl.className = 'letter-char rune-masked';
+        charEl.textContent = 'ᛟ'; 
+      } else if (state.guessed.has(char)) {
+        charEl.className = 'letter-char revealed';
+        charEl.textContent = char;
+      } else {
+        charEl.className = 'letter-char';
+        charEl.textContent = '';
+      }
+      
+      const line = document.createElement('div'); 
+      line.className = 'letter-line';
+      
+      slot.appendChild(charEl); 
+      slot.appendChild(line);
+      wordWrapper.appendChild(slot);
+    }
+    container.appendChild(wordWrapper);
+  });
+}
+
+function revealWordEnd() {
+  const container = document.getElementById('word-display'); 
+  container.innerHTML = '';
+  
+  const isPhrase = state.word.includes(' ');
+  if (isPhrase) container.classList.add('is-phrase');
+  else container.classList.remove('is-phrase');
+
+  const wordsArray = state.word.split(' ');
+  
+  wordsArray.forEach((word) => {
+    const wordWrapper = document.createElement('div');
+    wordWrapper.className = 'word-wrapper';
+    
+    for (const char of word) {
+      const slot = document.createElement('div');
+      slot.className = 'letter-slot';
+      
+      const charEl = document.createElement('div');
+      charEl.className = state.guessed.has(char) ? 'letter-char revealed' : 'letter-char fail-revealed';
+      charEl.textContent = char;
+      
+      const line = document.createElement('div'); 
+      line.className = 'letter-line';
+      
+      slot.appendChild(charEl); 
+      slot.appendChild(line);
+      wordWrapper.appendChild(slot);
+    }
+    container.appendChild(wordWrapper);
+  });
+}
+
+function renderGuessed() {
+  const row = document.getElementById('guessed-row');
+  if (!state.guessed.size) { row.innerHTML = `<span style="color:var(--ash); font-size:0.75rem; font-family:'Share Tech Mono',monospace;">ninguna runa pronunciada</span>`; return; }
+  row.innerHTML = '';
+  for (const l of [...state.guessed].sort()) {
+    // Si la letra es una vocal y estamos bajo el efecto del dado 4 (Niebla Rúnica) pero NO ha sido purificada, la pintamos de un color apagado/bloqueado
+    let isMutedVocal = (state.diceModifier === 4 && VOCALS.has(l) && state.runeMaskedVocals.has(l));
+    
+    const pill = document.createElement('span'); 
+    if (isMutedVocal) {
+      pill.className = 'guess-pill miss';
+      pill.style.color = '#554433';
+      pill.style.borderColor = '#332211';
+      pill.style.background = 'rgba(40,30,20,0.1)';
+    } else {
+      pill.className = 'guess-pill ' + (state.word.includes(l) ? 'hit' : 'miss');
+    }
+    pill.textContent = l; row.appendChild(pill);
+  }
+}
+
+function renderLives() {
+  const bar = document.getElementById('lives-bar'); bar.innerHTML = '';
+  for (let i = 0; i < state.maxErrors; i++) {
+    const pip = document.createElement('div'); pip.className = 'life-pip' + (i < state.errors ? ' lost' : '');
+    bar.appendChild(pip);
+  }
+}
+
+function renderAll() { renderWord(); renderGuessed(); renderLives(); }
+function revealBodyPart(index) {
+  const id = state.parts[index]; if (!id) return;
+  const el = document.getElementById(id); if (el) el.removeAttribute('display');
+}
+
+function showMassiveBlood() {
+  const el = document.getElementById('p-blood'); if (!el) return;
+  el.removeAttribute('display'); let size = 0;
+  const grow = setInterval(() => { size += 3; el.setAttribute('rx', size); el.setAttribute('ry', size / 4); if (size >= 65) clearInterval(grow); }, 15);
+}
+
+function flashAndFeedback(type) {
+  const arena = document.getElementById('game-arena');
+  const flashHurt = document.getElementById('hurt-flash');
+  const flashHit = document.getElementById('hit-flash');
+  const flashPoop = document.getElementById('poop-flash');
+  arena.classList.remove('shake-hurt', 'pulse-success');
+  void arena.offsetWidth; 
+
+  if (type === 'miss') {
+    arena.classList.add('shake-hurt'); flashHurt.style.opacity = '1';
+    setTimeout(() => { flashHurt.style.opacity = '0'; }, 150);
+  } else if (type === 'hit') {
+    arena.classList.add('pulse-success'); flashHit.style.opacity = '1';
+    setTimeout(() => { flashHit.style.opacity = '0'; }, 150);
+  } else if (type === 'poop') {
+    arena.classList.add('shake-hurt'); flashPoop.style.opacity = '1';
+    setTimeout(() => { flashPoop.style.opacity = '0'; }, 150);
+  } else { arena.classList.add('shake-hurt'); }
+}
+
+function setStatus(msg, cls = '') { const el = document.getElementById('status-msg'); el.textContent = msg; el.className = cls ? `${cls}` : ''; }
+document.getElementById('secret-input').addEventListener('keydown', e => { if (e.key === 'Enter') setWord(); });
+</script>
+</body>
+</html>
